@@ -1,5 +1,7 @@
 # RL · 灵巧手抓握交互式课程（`rl_leason`）
 
+**[在线开始学习 →](https://jiojio2026.github.io/rl-dexterous-course/)**
+
 参考 [Ohmwork](https://github.com/linjiejim/ohmwork) 的课程架构与写作契约构建的强化学习课程：一边用**可拖动参数的交互式网页实验**建立直觉，一边用**可独立运行的 Python / PyTorch 脚本**真跑训练，最终目标是从最基础的原理出发，训练一个**机器人灵巧手抓握模型**。
 
 - 架构复盘见 [docs/OHMWORK_REVIEW.md](docs/OHMWORK_REVIEW.md)

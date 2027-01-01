@@ -9,10 +9,12 @@ import { App } from "./App"
 
 applyStoredTheme()
 
+const basename = import.meta.env.BASE_URL.replace(/\/+$/, "") || "/"
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <LucideProvider strokeWidth={1.65}>
-      <BrowserRouter>
+      <BrowserRouter basename={basename}>
         <App />
       </BrowserRouter>
     </LucideProvider>

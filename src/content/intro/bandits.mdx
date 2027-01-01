@@ -4,7 +4,7 @@ import { BanditLab } from "@/widgets/intro/BanditLab"
 
 <Figure caption="多臂老虎机问题示意图：面对奖励分布未知的多个动作（a₁ 到 a₅），智能体需要在「利用已知高分动作 a₂」与「探索不确定但潜力更高的动作 a₄」之间做权衡。">
   <img
-    src="/images/bandits-overview.jpg"
+    src={`${import.meta.env.BASE_URL}images/bandits-overview.jpg`}
     alt="多臂老虎机问题示意图：机械手在五根拉杆 a1 到 a5 上权衡利用（选已知高分 a2）与探索（试未知高潜 a4）"
     className="w-full rounded-lg border"
   />
