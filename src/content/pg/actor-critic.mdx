@@ -1,0 +1,98 @@
+import { ActorCriticLab } from "@/widgets/pg/ActorCriticLab"
+
+即使给 REINFORCE 加上了状态价值基线，它仍然依赖完整回合回报 $G_t$——只要回合没结束，参数就一次也不能更新。遇到几千步的长任务或者根本没有终点的持续控制，等回合结束既慢又费数据。**演员—评论家**（Actor-Critic）迈出了关键一步：把蒙特卡洛回报换成**自举**（Bootstrapping）的时序差分目标，边走边学。
+
+## 演员与评论家如何分工
+
+Actor-Critic 把智能体拆成互相配合的两部分：
+
+- **演员**（Actor）：参数化策略 $\pi_\theta(a \mid s)$，负责在当前状态下挑选动作。
+- **评论家**（Critic）：参数化状态价值函数 $V_\phi(s)$，负责评价每个状态有多好，并在每走一步后立刻算出**TD 误差**（TD Error）：
+
+$$
+\delta_t = R_{t+1} + \gamma V_\phi(S_{t+1}) - V_\phi(S_t)
+$$
+
+评论家把 $\delta_t$ 既拿来修正自己，又直接递给演员当「这一步做得比预期好还是差」的打分。在线一步 Actor-Critic 的两条更新规则如下：
+
+$$
+V_\phi(S_t) \leftarrow V_\phi(S_t) + \alpha_{\text{critic}}\, \delta_t, \qquad \theta \leftarrow \theta + \alpha_{\text{actor}}\, \delta_t\, \nabla_\theta \log \pi_\theta(A_t \mid S_t)
+$$
+
+用 7 格走廊的真实数字走一步看看。设折扣因子 $\gamma = 0.95$，评论家当前估计 $V(4) = 0.60$、$V(5) = 0.85$，演员在位置 4 向右走的概率为 0.5。智能体从 4 向右走到 5，拿到每步移动开销 $r = -0.01$：
+
+- TD 误差为 $\delta = -0.01 + 0.95 \times 0.85 - 0.60 = +0.1975$。
+- 若 $\alpha_{\text{critic}} = 0.4$，评论家立刻把 $V(4)$ 调高到 $0.60 + 0.4 \times 0.1975 = 0.679$。
+- 若 $\alpha_{\text{actor}} = 0.25$，演员把位置 4 向右动作的 logit 提高 $0.25 \times 0.1975 \times (1 - 0.5) \approx +0.025$。
+
+整件事在走完这一步的瞬间就完成了，根本不必等到达终点 6。下表对比了三种策略梯度方案的取舍：
+
+| 方法 | 更新时机 | 优势估计方式 | 自举偏差 | 方差水平 |
+| --- | --- | --- | --- | --- |
+| 原始 REINFORCE | 回合结束后 | $G_t$ | 无 | 很高 |
+| 带基线 REINFORCE | 回合结束后 | $G_t - V_\phi(S_t)$ | 无 | 中等 |
+| 在线一步 Actor-Critic | 每走一步（或 $n$ 步） | $R_{t+1} + \gamma V_\phi(S_{t+1}) - V_\phi(S_t)$ | 有（依赖 $V_\phi$ 准确度） | 较低 |
+
+<Note title="带价值基线的 REINFORCE 不等于 Actor-Critic">
+两者的区别在于有没有「自举」。带基线的 REINFORCE 只用 $V_\phi(S_t)$ 当减数，目标仍是整回合真实回报 $G_t$；只有当算法用下一状态的估计值 $V_\phi(S_{t+1})$ 替代未来真实回报去评价当前动作时，才叫真正的 Actor-Critic。
+</Note>
+
+## 自举偏差与双时间尺度
+
+用 $V_\phi(S_{t+1})$ 代替真实未来回报虽能降低方差并支持在线更新，但也引入了一个新风险：如果评论家本身没学准，演员就会被错误的 TD 误差带着乱走。下面在 7 格走廊里亲自对比在线一步 Actor-Critic 与蒙特卡洛 REINFORCE。
+
+<ActorCriticLab />
+
+仔细看真实跑出来的曲线，有两处现象非常值得诚实拆解，不要凭想象跳结论。
+
+第一，**前 20 回合的冷启动滞后**。这条 7 格走廊从起点 3 到目标 6 最短只要 3 步，且转移完全确定。REINFORCE 一旦撞到右端 6，第一回合就能把 $+0.97$ 直接传回起点 3；而在线一步 Actor-Critic 初始时 $V(s)$ 全为 0，必须先让靠近终点的 $V(5)$ 涨起来，再传给 $V(4)$，最后才传到 $V(3)$。因此在极短确定性任务的前几回合，一步 AC 反而会稍慢于蒙特卡洛。
+
+第二，**评论家学习率决定成败**。把 $\alpha_{\text{critic}}$ 拖低到 0.02 或 0.04，看右图的柱状图就会发现 $V(3)$ 几乎爬不起来，演员拿到的打分长期偏误，回报曲线被甩在 REINFORCE 后面。相反，遵循经典的**双时间尺度**原则，让评论家学得比演员快（$\alpha_{\text{critic}} \ge \alpha_{\text{actor}}$），右图迅速形成从 $V(1)$ 到 $V(5)$ 的清晰阶梯，左图的 AC 曲线也很快追平并稳稳贴住最优回报 0.97。等任务变成几百步长、环境随机性变强（例如下面 Python 脚本里的 `CartPole-v1`）时，每走 $n$ 步就能更新的 Actor-Critic（A2C）就会充分体现低方差与高效率的优势。
+
+<Quiz
+  question="在上面的 7 格走廊实验里，如果把 Critic 学习率 α_critic 调得远小于 Actor 学习率 α_actor（例如 α_critic = 0.02, α_actor = 0.4），会发生什么？"
+  options={[
+    "Actor-Critic 会立刻比 REINFORCE 收敛得更快",
+    "Critic 的价值估计 V(s) 长期滞后，TD 误差带有较大自举偏差，拖慢甚至带偏 Actor 的学习",
+    "程序会自动退化为无偏的蒙特卡洛 REINFORCE",
+    "状态价值 V(s) 会发散到无穷大",
+  ]}
+  answer={1}
+  explain="Actor 依赖 Critic 给出的 V(s') 来判断动作好坏。Critic 更新太慢时，价值无法及时从终点回传到起点，Actor 看到的 TD 误差长期失真，导致策略学习明显变慢。"
+/>
+
+<Quiz
+  question="以下哪一项最准确地概括了「带价值基线的 REINFORCE」与「在线 Actor-Critic」的本质区别？"
+  options={[
+    "前者不能用神经网络，后者必须用神经网络",
+    "前者仍用完整回合回报 G_t 作为目标，后者用下一状态价值估计 V(s') 自举构造 TD 误差",
+    "前者只能用于连续动作，后者只能用于离散动作",
+    "后者完全没有偏差，而前者有很大自举偏差",
+  ]}
+  answer={1}
+  explain="引入基线 V(s) 并不引入自举；Actor-Critic 之所以能在线更新并进一步降方差，核心是用 R_{t+1} + γV(S_{t+1}) 替代整段未来回报 G_t。"
+/>
+
+## 放到灵巧手上
+
+Actor-Critic 结构给机器人灵巧手带来了一项极强的工程红利——**非对称 Actor-Critic**（Asymmetric Actor-Critic，第六阶段会专门展开）：
+
+- **训练期 Critic 可以「开天眼」**：仿真里很容易拿到物体的精确质心速度、摩擦系数、每个指尖的三维接触力，这些特权信息全部喂给 Critic，让 $V_\phi$ 估得极准，从而极大压低梯度方差。
+- **部署期只需留着 Actor**：真机上测不到摩擦系数或精确接触力，但没关系——上线时 Critic 直接丢掉，只运行仅依赖编码器和相机观测的 Actor 网络。
+
+## 动手跑代码
+
+配套脚本用 PyTorch 在 `CartPole-v1` 上实现了单文件同步优势 Actor-Critic（A2C），采用固定 $n$ 步 rollout、共享特征层与熵正则化：
+
+```bash
+cd python && python3 -m lessons.pg.actor_critic
+```
+
+脚本会在终端打印训练步数与近期平均回报，并把回报曲线与 Critic 价值损失保存到 `python/out/actor_critic.png`。加 `--quick` 可缩短步数快速验证。
+
+## 小结
+
+- Actor-Critic 由负责决策的演员 $\pi_\theta(a \mid s)$ 与负责打分的评论家 $V_\phi(s)$ 组成，通过 TD 误差 $\delta_t = R_{t+1} + \gamma V_\phi(S_{t+1}) - V_\phi(S_t)$ 实现边走边学。
+- 用自举换取低方差和在线更新会带来冷启动偏差，因此评论家通常需要学得不慢于演员，以防打分滞后拖累策略。
+- 区别于仅把 $V(s)$ 当减数的带基线 REINFORCE，Actor-Critic 把 $V(s')$ 引入目标本身。
+- 在机器人训练中，Actor 与 Critic 的解耦天然支持非对称架构：训练时用仿真特权信息强化 Critic，部署时只保留轻量 Actor。

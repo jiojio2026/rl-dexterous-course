@@ -1,0 +1,283 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-fg);
+  --color-border: var(--border-c);
+  --color-sunken: var(--sunken);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-fg);
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #18181b;
+  --muted: #f4f4f5;
+  --muted-fg: #52525b;
+  --border-c: #e4e4e7;
+  --sunken: #fafafa;
+  --accent: #18181b;
+  --accent-fg: #ffffff;
+
+  /* 学科数据颜色语义（全站统一，仅允许在此定义色值） */
+  --c-value: #2563eb;
+  --c-reward: #ea580c;
+  --c-policy: #7c3aed;
+  --c-loss: #dc2626;
+  --c-ref: #71717a;
+  --c-good: #16a34a;
+  --c-second: #0891b2;
+  --c-third: #db2777;
+  --c-fourth: #d97706;
+
+  /* 语义提示底色与边框 */
+  --surface-good: #f0fdf4;
+  --surface-warn: #fffbeb;
+  --surface-bad: #fef2f2;
+  --surface-info: #eff6ff;
+  --border-good: #bbf7d0;
+  --border-warn: #fde68a;
+  --border-bad: #fecaca;
+  --border-info: #bfdbfe;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1115;
+    --fg: #f4f4f5;
+    --muted: #1e2128;
+    --muted-fg: #a1a1aa;
+    --border-c: #272a33;
+    --sunken: #16181e;
+    --accent: #f4f4f5;
+    --accent-fg: #111215;
+
+    --c-value: #60a5fa;
+    --c-reward: #fb923c;
+    --c-policy: #a78bfa;
+    --c-loss: #f87171;
+    --c-ref: #9ca3af;
+    --c-good: #4ade80;
+    --c-second: #22d3ee;
+    --c-third: #f472b6;
+    --c-fourth: #fbbf24;
+
+    --surface-good: #0d2618;
+    --surface-warn: #2a200c;
+    --surface-bad: #2d1215;
+    --surface-info: #111f36;
+    --border-good: #166534;
+    --border-warn: #92400e;
+    --border-bad: #991b1b;
+    --border-info: #1e40af;
+  }
+}
+
+* {
+  border-color: var(--border-c);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 课程正文排版 */
+.lesson {
+  max-width: 720px;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--fg);
+}
+
+.lesson > * + * {
+  margin-top: 1.15em;
+}
+
+.lesson h2 {
+  margin-top: 2.2em;
+  margin-bottom: 0.6em;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--border-c);
+}
+
+.lesson h3 {
+  margin-top: 1.6em;
+  margin-bottom: 0.5em;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.lesson p {
+  margin-top: 0.9em;
+  margin-bottom: 0.9em;
+}
+
+.lesson ul,
+.lesson ol {
+  padding-left: 1.4em;
+  margin: 0.8em 0;
+}
+
+.lesson ul {
+  list-style-type: disc;
+}
+
+.lesson ol {
+  list-style-type: decimal;
+}
+
+.lesson li + li {
+  margin-top: 0.35em;
+}
+
+.lesson strong {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.lesson a {
+  color: var(--c-value);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lesson blockquote {
+  margin: 1.2em 0;
+  padding: 0.2em 0 0.2em 1em;
+  border-left: 3px solid var(--border-c);
+  color: var(--muted-fg);
+}
+
+.lesson code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875em;
+  padding: 0.12em 0.38em;
+  border-radius: 4px;
+  background-color: var(--muted);
+}
+
+.lesson pre {
+  margin: 1.25em 0;
+  padding: 0.95em 1.1em;
+  border-radius: 8px;
+  border: 1px solid var(--border-c);
+  background-color: var(--sunken);
+  overflow-x: auto;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.lesson pre code {
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+.lesson table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25em 0;
+  font-size: 14px;
+  display: block;
+  overflow-x: auto;
+}
+
+.lesson th,
+.lesson td {
+  text-align: left;
+  padding: 0.55em 0.75em;
+  border-bottom: 1px solid var(--border-c);
+  vertical-align: top;
+}
+
+.lesson th {
+  font-weight: 600;
+  background-color: var(--sunken);
+  white-space: nowrap;
+}
+
+.lesson .katex-display {
+  margin: 1.2em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25em 0;
+  text-align: center;
+}
+
+/* 交互组件滑块 */
+.lab-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lab-range:focus {
+  outline: none;
+}
+
+.lab-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--border-c);
+}
+
+.lab-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--range-color, var(--accent));
+  border: 2px solid var(--bg);
+  margin-top: -6px;
+}
+
+.lab-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--border-info);
+}
+
+.lab-range::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--border-c);
+}
+
+.lab-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--range-color, var(--accent));
+  border: 2px solid var(--bg);
+}
+
+@media (pointer: coarse) {
+  .lab-range {
+    height: 40px;
+  }
+  .lab-range::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+    margin-top: -9px;
+  }
+}

@@ -1,0 +1,6 @@
+# PyTorch 需单独按机器硬件安装（本机已在 ~/.local 安装好；GPU 机器请参考 https://pytorch.org/get-started/locally/）
+numpy
+matplotlib
+gymnasium>=1.0
+mujoco>=3.0
+pytest
