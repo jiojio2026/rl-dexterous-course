@@ -14,7 +14,7 @@ export function Lab({ title, hint, onReset, actions, children }: LabProps) {
   return (
     <section
       data-lab
-      className="@container my-6 overflow-clip rounded-lg border bg-background"
+      className="@container my-6 overflow-clip rounded-xl border bg-background"
     >
       <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
         <div className="min-w-0 flex-1">

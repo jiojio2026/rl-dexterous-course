@@ -11,6 +11,7 @@ import {
   type CourseConfig,
   type LessonModuleMap,
 } from "@/kit"
+import { HeroGripper } from "@/site/HeroGripper"
 
 const modules = import.meta.glob("/src/content/*/*.mdx") as LessonModuleMap
 
@@ -19,7 +20,8 @@ const COURSE_CONFIG: CourseConfig = {
   subtitle: "交互式强化学习课程",
   heroQuestion: "一只机器手，怎样自己学会抓东西？",
   heroIntro:
-    "写死二十多个关节的轨迹几乎不可能，但只要给它一套评分规则和足够多的试错机会，强化学习能自己摸索出抓握策略。这门课从多臂老虎机和贝尔曼方程讲起，一步步推到连续动作 PPO，再走向 MuJoCo 灵巧手仿真与真机部署。每节课配可拖动参数的真实算法实验，外加一套可直接运行的 Python / PyTorch 代码。",
+    "写死二十多个关节的轨迹几乎不可能，但只要给它一套评分规则和足够多的试错机会，强化学习能自己摸索出抓握策略。从多臂老虎机与贝尔曼方程出发，一路推到连续动作 PPO，再走向 MuJoCo 灵巧手抓握与真机部署。",
+  heroVisual: <HeroGripper />,
   stages: STAGES,
   chapters: CHAPTERS,
   lessons: LESSONS,

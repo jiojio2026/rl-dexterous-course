@@ -3,7 +3,7 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 
 const SRC_ROOT = path.resolve(import.meta.dirname, "..")
-const TARGET_DIRS = ["widgets", "content", "lab", "kit"]
+const TARGET_DIRS = ["widgets", "content", "lab", "kit", "site"]
 const CODE_EXTS = new Set([".ts", ".tsx", ".mdx"])
 const RAW_COLOR_RE = /#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla)\s*\(/gi
 

@@ -36,7 +36,7 @@ export function ChapterPage() {
             <Link
               key={key}
               to={lessonPath(key)}
-              className="group flex items-start justify-between gap-4 rounded-lg border bg-sunken p-4 no-underline transition-colors hover:bg-muted/60"
+              className="group flex items-start justify-between gap-4 rounded-xl border bg-sunken p-5 no-underline transition-colors hover:bg-muted/60"
             >
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
@@ -44,15 +44,13 @@ export function ChapterPage() {
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                   <span className="text-base font-semibold text-foreground">{lesson.title}</span>
-                  <span className="rounded border bg-background px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                  <span className="rounded border bg-background px-2 py-0.5 text-xs text-muted-foreground">
                     {lesson.level}
                   </span>
-                  {!written && (
-                    <span className="rounded border px-1.5 py-0.5 text-[11px] text-muted-foreground">在写</span>
-                  )}
+                  {!written && <span className="text-xs text-muted-foreground">待写</span>}
                   {done && <CheckCircle2 className="h-4 w-4" style={{ color: "var(--c-good)" }} />}
                 </div>
-                <p className="m-0 text-sm text-muted-foreground">{lesson.summary}</p>
+                <p className="m-0 text-sm leading-relaxed text-muted-foreground">{lesson.summary}</p>
                 <div className="flex items-center gap-1 text-xs text-muted-foreground tabular">
                   <Clock className="h-3.5 w-3.5" />
                   <span>约 {lesson.minutes} 分钟</span>

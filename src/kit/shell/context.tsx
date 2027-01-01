@@ -8,6 +8,7 @@ export interface CourseConfig {
   subtitle: string
   heroQuestion: string
   heroIntro: string
+  heroVisual?: React.ReactNode
   stages: Stage[]
   chapters: Chapter[]
   lessons: LessonRef[]
