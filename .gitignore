@@ -6,3 +6,11 @@ __pycache__
 .pytest_cache
 *.egg-info
 .DS_Store
+
+# 本地学习笔记与导出的问题清单（不上传仓库）
+rl-questions*.md
+*.local.md
+local-notes/
+.notes/
+.env
+.env.*
